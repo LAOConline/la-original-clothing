@@ -50,6 +50,27 @@ nav a:hover{color:var(--ink)}
 .bagbtn b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
 @media(max-width:640px){nav{display:none}.brand span{display:none}}
 
+/* account */
+.acctbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;border-radius:999px;padding:0 14px;height:44px;font-size:15px;color:var(--ink);white-space:nowrap}
+.acctbtn:hover{border-color:var(--ink)}
+.acctbtn svg{width:18px;height:18px;flex:none}
+@media(max-width:640px){.acctbtn span{display:none}.acctbtn{padding:0 12px}}
+#acct{width:min(440px,calc(100% - 24px))}
+#acct .in{padding:36px 32px 32px;display:grid;gap:18px}
+#acct h2{margin:0;font:400 28px/1.2 'Josefin Sans',Inter,sans-serif}
+#acct p{margin:0;color:var(--soft);font-size:15px}
+#acct form{display:grid;gap:14px}
+#acct label{display:grid;gap:6px;font-size:14px;font-weight:500}
+#acct input{height:48px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}
+#acct input:focus{outline:2px solid var(--ink);outline-offset:-1px}
+#acct .btn{width:100%}
+#acct .swap{font-size:15px;color:var(--soft);text-align:center}
+#acct .swap button{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+#acct .err{color:#c0262d;font-size:14px;min-height:0}
+#acct .err:empty{display:none}
+#acct dl{margin:0;display:grid;gap:4px;font-size:15px}
+#acct dt{color:var(--soft);font-size:13px}
+#acct dd{margin:0 0 10px}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:min(78vh,720px);border-bottom:1px solid var(--line)}
 .hero .copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vw,96px) max(5vw,16px)}
@@ -217,6 +238,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <a href="#about">About</a>
     </nav>
     <div class="modes" id="modes" role="group" aria-label="Colour mode"><button data-m="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button><button data-m="auto" aria-pressed="true" title="Match my device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Auto</span></button><button data-m="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><span>Dark</span></button></div>
+    <button class="acctbtn" id="acctBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="acctLbl">Log in</span></button>
     <button class="bagbtn" id="openBag" aria-label="Open bag">Bag <b id="count">0</b></button>
   </div>
 </header>
@@ -308,6 +330,26 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <div><div class="lbl">Size</div><div class="opts" id="pdSizes"></div></div>
       <button class="btn" id="pdAdd">Add to bag</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="acct" aria-labelledby="acctTitle">
+  <button class="close" id="acctClose" aria-label="Close">×</button>
+  <div class="in">
+    <div><h2 id="acctTitle">Log in</h2><p id="acctSub">Welcome back.</p></div>
+    <form id="acctForm" novalidate>
+      <label id="nameRow" hidden>Name<input id="aName" name="name" autocomplete="name" maxlength="80"></label>
+      <label>Email<input id="aEmail" name="email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="aPw" name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+      <p class="err" id="acctErr" role="alert"></p>
+      <button class="btn" id="acctGo" type="submit">Log in</button>
+    </form>
+    <div id="acctMe" hidden>
+      <dl><dt>Name</dt><dd id="meName"></dd><dt>Email</dt><dd id="meEmail"></dd></dl>
+      <p>Order history will show here once checkout is live.</p>
+      <button class="btn ghost" id="acctOut" style="width:100%;margin-top:18px">Log out</button>
+    </div>
+    <p class="swap" id="acctSwap"></p>
   </div>
 </dialog>
 
@@ -496,6 +538,44 @@ $('pdAdd').addEventListener('click',()=>{
 $('openBag').addEventListener('click',()=>openBag(true));
 $('bagClose').addEventListener('click',()=>openBag(false));
 $('shade').addEventListener('click',()=>openBag(false));
+
+/* customer account */
+let me=null,acctMode='login';
+function acctView(){
+  const inn=!!me;
+  $('acctLbl').textContent=inn?me.name.split(' ')[0]:'Log in';
+  $('acctBtn').setAttribute('aria-label',inn?'Your account':'Log in or create an account');
+  $('acctForm').hidden=inn;$('acctMe').hidden=!inn;
+  if(inn){$('acctTitle').textContent='Your account';$('acctSub').textContent='You’re logged in.';$('meName').textContent=me.name;$('meEmail').textContent=me.email;$('acctSwap').textContent='';return}
+  const su=acctMode==='signup';
+  $('acctTitle').textContent=su?'Create account':'Log in';
+  $('acctSub').textContent=su?'Save your details for quicker checkout.':'Welcome back.';
+  $('nameRow').hidden=!su;$('acctGo').textContent=su?'Create account':'Log in';
+  $('aPw').autocomplete=su?'new-password':'current-password';
+  $('acctSwap').innerHTML=su?'Already have an account? <button type="button" data-mode="login">Log in</button>':'New here? <button type="button" data-mode="signup">Create an account</button>';
+  $('acctErr').textContent='';
+}
+async function acctApi(path,data){
+  const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined,credentials:'same-origin'});
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+  return j;
+}
+$('acctBtn').addEventListener('click',()=>{acctView();$('acct').showModal();if(!me)$(acctMode==='signup'?'aName':'aEmail').focus()});
+$('acctClose').addEventListener('click',()=>$('acct').close());
+$('acct').addEventListener('click',e=>{if(e.target===$('acct'))$('acct').close();const m=e.target.dataset&&e.target.dataset.mode;if(m){acctMode=m;acctView();$(m==='signup'?'aName':'aEmail').focus()}});
+$('acctForm').addEventListener('submit',async e=>{
+  e.preventDefault();const su=acctMode==='signup';$('acctErr').textContent='';
+  const data={email:$('aEmail').value.trim(),password:$('aPw').value};if(su)data.name=$('aName').value.trim();
+  if(su&&!data.name){$('acctErr').textContent='Please enter your name.';return}
+  if(!data.email||!data.password){$('acctErr').textContent='Please enter your email and password.';return}
+  $('acctGo').disabled=true;
+  try{const j=await acctApi(su?'signup':'login',data);me=j.user;$('aPw').value='';acctView()}
+  catch(err){$('acctErr').textContent=location.protocol==='file:'||/claudeusercontent|artifact/.test(location.host)?'Log in only works on the live site.':err.message}
+  finally{$('acctGo').disabled=false}
+});
+$('acctOut').addEventListener('click',async()=>{try{await acctApi('logout',{})}catch{}me=null;acctMode='login';acctView()});
+acctApi('me').then(j=>{me=j.user;acctView()}).catch(()=>acctView());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bag').classList.contains('on'))openBag(false)});
 $('lines').addEventListener('click',e=>{
   const q=e.target.closest('[data-q]'),r=e.target.closest('[data-rm]');
