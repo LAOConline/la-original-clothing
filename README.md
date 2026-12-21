@@ -1,6 +1,6 @@
-# LA Original Clothing
+# LA original clothing
 
-Shop website for LA Original Clothing, York, UK.
+Shop website for LA original clothing, York, UK.
 
 A single static page (`index.html`) with no build step. Hosted with GitHub Pages.
 
