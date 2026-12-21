@@ -56,6 +56,10 @@ nav a:hover{color:var(--ink)}
 .hero .copy p{color:var(--soft);font-size:17px;margin-top:20px}
 .hero .pic{background:var(--tile);display:grid;place-items:center;position:relative;overflow:hidden}
 .hero .pic svg{width:min(78%,520px);height:auto}
+.hero .pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero .pic .tag{z-index:1;background:var(--bg);padding:6px 12px;border-radius:999px}
+.photo{width:100%;height:100%;object-fit:cover;display:block}
+.card .img,.pd .img,.line .th{overflow:hidden}
 .hero .pic .tag{position:absolute;left:24px;bottom:22px;font-size:14px;color:var(--soft)}
 .hero .pic .tag b{color:var(--ink);font-weight:500}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
@@ -114,6 +118,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .pd .img{background:var(--tile);display:grid;place-items:center;min-height:360px}
 .pd .img svg{width:78%;height:auto}
+.pd .gal{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--tile)}
+.pd .gal .img{aspect-ratio:1;min-height:0}
+.thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto}
+.thumbs button{flex:none;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:none}
+.thumbs button[aria-pressed=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs:empty{display:none}
 .pd .body{padding:clamp(22px,4vw,44px);display:flex;flex-direction:column;gap:18px}
 .pd .price{font-size:20px}
 .pd .desc{color:var(--soft);margin:0}
@@ -288,7 +299,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <dialog id="pd" aria-label="Product details">
   <button class="close" id="pdClose" aria-label="Close">×</button>
   <div class="pd">
-    <div class="img" id="pdImg"></div>
+    <div class="gal"><div class="img" id="pdImg"></div><div class="thumbs" id="pdThumbs"></div></div>
     <div class="body">
       <div>
         <h2 id="pdName"></h2>
@@ -347,7 +358,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 const COLOURS={black:'#151515',white:'#f8f8f6',grey:'#9a9a98'};
 const TOP_SIZES=['XS','S','M','L','XL','XXL'];
 const P=[
- {id:'offset-tee',name:'Offset logo tee',kind:'tee',cat:'Tops',price:28,colours:['white','black'],logo:'offset',tag:'New',desc:'Soft cotton tee with the eye logo printed large across the chest in offset red and blue.'},
+ {id:'offset-tee',name:'Offset logo tee',kind:'tee',cat:'Tops',price:28,colours:['white','black'],logo:'offset',tag:'New',photos:{white:['img/offset-tee-flat.jpg','img/offset-tee-model-1.jpg','img/offset-tee-model-2.jpg','img/offset-tee-model-3.jpg']},desc:'Soft cotton tee with the eye logo printed large across the chest in offset red and blue.'},
  {id:'embroidered-tee',name:'Embroidered tee',kind:'tee',cat:'Tops',price:26,colours:['black','white'],logo:'chest',desc:'Everyday cotton tee with a small embroidered logo on the left chest.'},
  {id:'zip-hoodie',name:'Eye zip hoodie',kind:'zip',cat:'Hoodies',price:48,colours:['black','grey'],logo:'chest',desc:'Brushed-back zip hoodie with a small embroidered logo over the heart.'},
  {id:'offset-hoodie',name:'Offset hoodie',kind:'hoodie',cat:'Hoodies',price:50,colours:['white','black'],logo:'offset',desc:'Pullover hoodie with a kangaroo pocket and the large offset eye on the front.'},
@@ -366,6 +377,10 @@ function logo(style,colour,x,y,w){
   return `<use href="#lao" x="${x}" y="${y}" width="${w}" height="${h}" color="${inkOn(colour)}"/>`;
 }
 
+function pic(p,colour,i=0){
+  const ph=p.photos&&p.photos[colour];
+  return ph?`<img class="photo" src="${ph[i]||ph[0]}" alt="${p.name} in ${colour}" loading="lazy">`:garment(p,colour);
+}
 function garment(p,colour){
   const f=COLOURS[colour],s="var(--gline)",dk="rgba(0,0,0,.035)";
   let body='',mark='';
@@ -417,7 +432,7 @@ function drawChips(){
 function drawGrid(){
   $('grid').innerHTML=P.filter(p=>filter==='All'||p.cat===filter).map(p=>`
     <button class="card" data-id="${p.id}" aria-label="${p.name}, ${money(p.price)}">
-      <div class="img">${p.tag?`<span class="badge">${p.tag}</span>`:''}${garment(p,p.colours[0])}</div>
+      <div class="img">${p.tag?`<span class="badge">${p.tag}</span>`:''}${pic(p,p.colours[0])}</div>
       <div class="meta"><span>${p.name}</span><span>${money(p.price)}</span></div>
       <div class="dots">${p.colours.map(c=>`<i style="background:${COLOURS[c]}" title="${c}"></i>`).join('')}</div>
     </button>`).join('');
@@ -435,7 +450,7 @@ function drawBag(){
   $('checkout').disabled=!n;
   $('lines').innerHTML=n?bag.map((l,i)=>{const p=P.find(x=>x.id===l.id);return `
     <div class="line">
-      <div class="th">${garment(p,l.colour)}</div>
+      <div class="th">${pic(p,l.colour)}</div>
       <div><div>${p.name}</div><small>${l.colour[0].toUpperCase()+l.colour.slice(1)} · ${l.size}</small>
         <div class="qty"><button data-q="${i}" data-d="-1" aria-label="One fewer">−</button><span>${l.qty}</span><button data-q="${i}" data-d="1" aria-label="One more">+</button></div></div>
       <div style="text-align:right">${money(p.price*l.qty)}<br><button class="rm" data-rm="${i}">Remove</button></div>
@@ -448,9 +463,11 @@ function openBag(on){
 }
 
 /* product dialog */
-let cur=null,selC=null,selS=null;
+let cur=null,selC=null,selS=null,photoI=0;
 function drawPd(){
-  $('pdImg').innerHTML=garment(cur,selC);
+  const ph=cur.photos&&cur.photos[selC]||[];if(photoI>=ph.length)photoI=0;
+  $('pdImg').innerHTML=pic(cur,selC,photoI);
+  $('pdThumbs').innerHTML=ph.length>1?ph.map((u,i)=>`<button data-ph="${i}" aria-label="Photo ${i+1}" aria-pressed="${i===photoI}"><img src="${u}" alt=""></button>`).join(''):'';
   $('pdColourLbl').textContent='Colour: '+selC[0].toUpperCase()+selC.slice(1);
   $('pdColours').innerHTML=cur.colours.map(c=>`<button class="sw" data-col="${c}" aria-label="${c}" aria-pressed="${c===selC}"><i style="background:${COLOURS[c]}"></i></button>`).join('');
   const sizes=cur.cat==='Headwear'?['One size']:TOP_SIZES;
@@ -459,7 +476,7 @@ function drawPd(){
   $('pdAdd').textContent=selS?'Add to bag · '+money(cur.price):'Choose a size';
 }
 function openPd(id){
-  cur=P.find(p=>p.id===id);selC=cur.colours[0];selS=cur.cat==='Headwear'?'One size':null;
+  cur=P.find(p=>p.id===id);photoI=0;selC=cur.colours[0];selS=cur.cat==='Headwear'?'One size':null;
   $('pdName').textContent=cur.name;$('pdPrice').textContent=money(cur.price);$('pdDesc').textContent=cur.desc;
   drawPd();$('pd').showModal();
 }
@@ -470,6 +487,7 @@ $('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)op
 $('heroItem').addEventListener('click',()=>openPd('offset-tee'));
 $('pdClose').addEventListener('click',()=>$('pd').close());
 $('pd').addEventListener('click',e=>{if(e.target===$('pd'))$('pd').close()});
+$('pdThumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){photoI=+b.dataset.ph;drawPd()}});
 $('pdColours').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selC=b.dataset.col;drawPd()}});
 $('pdSizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){selS=b.dataset.size;drawPd()}});
 $('pdAdd').addEventListener('click',()=>{
@@ -494,7 +512,7 @@ $('joinForm').addEventListener('submit',e=>{
   $('joinMsg').textContent=/^\S+@\S+\.\S+$/.test(v)?'Preview only: the mailing list is not connected yet, so this address was not saved.':'Please enter a valid email address.';
 });
 
-$('heroPic').insertAdjacentHTML('afterbegin',garment(P[0],'white'));
+$('heroPic').insertAdjacentHTML('afterbegin','<img src="img/offset-tee-model-2.jpg" alt="Model wearing the white Offset logo tee" fetchpriority="high">');
 const root=document.documentElement;
 let mode='auto';
 try{const t=localStorage.getItem('lao-theme');if(t==='dark'||t==='light'||t==='auto')mode=t}catch(e){}
