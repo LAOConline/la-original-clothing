@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LA original clothing</title>
-<link rel="icon" id="favicon" type="image/svg+xml" href="img/fav/black.svg">
+<link rel="icon" id="favicon" type="image/svg+xml" href="img/fav/auto.svg">
 <link rel="apple-touch-icon" href="img/fav/apple-touch-icon.png">
-<meta name="claude:search" content="A minimalist online clothing shop for a small independent label, with a product grid of tees, hoodies, caps and beanies, product pages with colour and size choices, and a shopping bag, with a light, auto and dark colour mode picker. Black and white design with a circular eye logo and a red and blue offset accent. Similar to a streetwear or print-on-demand storefront.">
+<meta name="claude:search" content="A minimalist online clothing shop for a small independent label, with a product grid of tees, hoodies, caps and beanies, product pages with colour and size choices, and a shopping bag, with a single light and dark mode toggle button. Black and white design with a circular eye logo and a red and blue offset accent. Similar to a streetwear or print-on-demand storefront.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,12 +43,31 @@ nav{display:flex;gap:22px}
 nav a{text-decoration:none;font-size:15px;color:var(--soft)}
 nav a:hover{color:var(--ink)}
 .bagbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);background:none;border-radius:999px;padding:0 16px;height:44px;font-size:15px}
-.modes{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
-.modes button{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--soft);font-size:14px}
-.modes button:hover{color:var(--ink)}
-.modes button[aria-pressed=true]{background:var(--tile);color:var(--ink)}
-.modes svg{width:18px;height:18px;flex:none}
-@media(max-width:900px){.modes span{display:none}.modes button{padding:0 9px}}
+.modebtn{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);overflow:hidden;perspective:120px}
+.modebtn:hover{border-color:var(--ink)}
+.modebtn>svg{grid-area:1/1;width:22px;height:22px;overflow:visible}
+.modebtn>svg,.modebtn>svg *{transition:transform var(--ic-dur,500ms) cubic-bezier(.4,0,.2,1),opacity var(--ic-dur,500ms) cubic-bezier(.4,0,.2,1)}
+.modebtn[data-ic=none]>svg,.modebtn[data-ic=none]>svg *{transition:none}
+.modebtn[data-ic=morph] .i-sun,.modebtn[data-ic=morph] .i-moon,.modebtn:not([data-ic=morph]) .i-morph{display:none}
+.i-morph .rays,.i-morph .core{transform-origin:12px 12px}
+.modebtn.dark .i-morph .rays{transform:rotate(90deg) scale(0);opacity:0}
+.modebtn.dark .i-morph .core{transform:scale(1.45)}
+.modebtn.dark .i-morph .mc{transform:translate(-13px,11px)}
+.modebtn .i-moon{opacity:0}
+.modebtn.dark .i-sun{opacity:0}.modebtn.dark .i-moon{opacity:1}
+.modebtn[data-ic=spin] .i-moon{transform:rotate(-180deg) scale(.4)}
+.modebtn[data-ic=spin].dark .i-sun{transform:rotate(180deg) scale(.4)}
+.modebtn[data-ic=spin].dark .i-moon{transform:none}
+.modebtn[data-ic=flip] .i-sun,.modebtn[data-ic=flip] .i-moon{backface-visibility:hidden}
+.modebtn[data-ic=flip] .i-moon{transform:rotateY(-180deg)}
+.modebtn[data-ic=flip].dark .i-sun{transform:rotateY(180deg)}
+.modebtn[data-ic=flip].dark .i-moon{transform:none}
+.modebtn[data-ic=slide] .i-moon{transform:translateY(-34px)}
+.modebtn[data-ic=slide].dark .i-sun{transform:translateY(34px)}
+.modebtn[data-ic=slide].dark .i-moon{transform:none}
+.modebtn[data-ic=fade] .i-moon{transform:scale(.6)}
+.modebtn[data-ic=fade].dark .i-sun{transform:scale(.6)}
+.modebtn[data-ic=fade].dark .i-moon{transform:none}
 .bagbtn b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
 @media(max-width:640px){nav{display:none}.brand span{display:none}}
 
@@ -242,7 +261,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <a href="#delivery">Delivery</a>
       <a href="#about">About</a>
     </nav>
-    <div class="modes" id="modes" role="group" aria-label="Colour mode"><button data-m="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button><button data-m="auto" aria-pressed="true" title="Match my device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Auto</span></button><button data-m="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><span>Dark</span></button></div>
+    <button class="modebtn" id="modeBtn" data-ic="morph" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="i-morph" viewBox="0 0 24 24" aria-hidden="true"><mask id="moonCut"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="mc" cx="30" cy="-4" r="6.5" fill="#000"/></mask><g mask="url(#moonCut)"><circle class="core" cx="12" cy="12" r="5" fill="currentColor"/></g><g class="rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12h2.5M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
     <button class="acctbtn" id="acctBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="acctLbl">Log in</span></button>
     <button class="bagbtn" id="openBag" aria-label="Open bag">Bag <b id="count">0</b></button>
   </div>
@@ -374,14 +393,17 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       </div>
     </details>
     <details>
-      <summary>Colour mode picker</summary>
+      <summary>Light and dark button</summary>
       <div>
-        <label class="opt"><input type="checkbox" id="showPicker"><span>Show the Light, Auto, Dark picker<small>Turn off to hide it from the header.</small></span></label>
+        <label class="opt"><input type="checkbox" id="showPicker"><span>Show the button<small>Turn off to hide it from the header.</small></span></label>
+        <p class="note" style="margin:6px 10px 4px">Icon animation</p><label class="opt"><input type="radio" name="ic" id="ic-morph" value="morph"><span>Sun to moon<small>The sun pulls in its rays and turns into a crescent moon.</small></span></label><label class="opt"><input type="radio" name="ic" id="ic-spin" value="spin"><span>Spin<small>The icon spins round and swaps as it turns.</small></span></label><label class="opt"><input type="radio" name="ic" id="ic-flip" value="flip"><span>Flip<small>The icon flips over like a coin.</small></span></label><label class="opt"><input type="radio" name="ic" id="ic-slide" value="slide"><span>Slide<small>The sun drops out and the moon slides in from above.</small></span></label><label class="opt"><input type="radio" name="ic" id="ic-fade" value="fade"><span>Fade<small>A soft cross-fade between sun and moon.</small></span></label><label class="opt"><input type="radio" name="ic" id="ic-none" value="none"><span>None<small>Swaps straight away.</small></span></label>
+        <div class="row" style="margin-top:8px"><label for="icDur">Icon speed</label><span id="icDurOut"></span></div>
+        <input type="range" id="icDur" min="150" max="1200" step="50">
       </div>
     </details>
     <details>
       <summary>Favicon</summary>
-      <div><label class="opt fav"><input type="radio" name="fav" id="fav-black" value="black"><img src="img/fav/black.svg" alt="" width="32" height="32"><span>Black tile<small>White logo on a black square. Stands out on light and dark tabs.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-white" value="white"><img src="img/fav/white.svg" alt="" width="32" height="32"><span>White tile<small>Black logo on a white square.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-bold" value="bold"><img src="img/fav/bold.svg" alt="" width="32" height="32"><span>Bold A<small>A simpler, chunkier mark that stays clear at tiny sizes.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-eye" value="eye"><img src="img/fav/eye.svg" alt="" width="32" height="32"><span>Eye<small>Just the eye, on a black circle.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-offset" value="offset"><img src="img/fav/offset.svg" alt="" width="32" height="32"><span>Offset<small>The red and blue offset logo from the Offset tee.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-auto" value="auto"><img src="img/fav/auto.svg" alt="" width="32" height="32"><span>Match the browser<small>Logo with no background. Black on light tabs, white on dark tabs.</small></span></label>
+      <div><label class="opt fav"><input type="radio" name="fav" id="fav-auto" value="auto"><img src="img/fav/auto.svg" alt="" width="32" height="32"><span>Match the browser (default)<small>Logo with no background. Black on light tabs, white on dark tabs.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-black" value="black"><img src="img/fav/black.svg" alt="" width="32" height="32"><span>Black tile<small>White logo on a black square. Stands out on light and dark tabs.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-white" value="white"><img src="img/fav/white.svg" alt="" width="32" height="32"><span>White tile<small>Black logo on a white square.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-bold" value="bold"><img src="img/fav/bold.svg" alt="" width="32" height="32"><span>Bold A<small>A simpler, chunkier mark that stays clear at tiny sizes.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-eye" value="eye"><img src="img/fav/eye.svg" alt="" width="32" height="32"><span>Eye<small>Just the eye, on a black circle.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-offset" value="offset"><img src="img/fav/offset.svg" alt="" width="32" height="32"><span>Offset<small>The red and blue offset logo from the Offset tee.</small></span></label>
         <p class="note">The tab icon changes as soon as you pick one. Save keeps it in this browser. Tell me which one to make the default for everyone.</p>
       </div>
     </details>
@@ -603,22 +625,25 @@ $('joinForm').addEventListener('submit',e=>{
 
 $('heroPic').insertAdjacentHTML('afterbegin','<img src="img/offset-tee-model-2.jpg" alt="Model wearing the white Offset logo tee" fetchpriority="high">');
 const root=document.documentElement;
+const isDarkNow=()=>root.dataset.mode?root.dataset.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 let mode='auto';
 try{const t=localStorage.getItem('lao-theme');if(t==='dark'||t==='light'||t==='auto')mode=t}catch(e){}
 const setMode=m=>{
   mode=m;
   if(m==='auto')delete root.dataset.mode;else root.dataset.mode=m;
-  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  drawModeBtn();
   try{localStorage.setItem('lao-theme',m)}catch(e){}
 };
+const drawModeBtn=()=>{const d=isDarkNow(),b=$('modeBtn'),l=d?'Switch to light mode':'Switch to dark mode';b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.title=l};
 /* settings, transitions and dev menu */
-const DEF={vt:'circle',dur:600,picker:true,fav:'black'};
+const DEF={vt:'circle',dur:600,picker:true,fav:'auto',ic:'morph',icDur:500};
 let cfg={...DEF};
 try{cfg={...DEF,...JSON.parse(localStorage.getItem('lao-dev')||'{}')}}catch(e){}
 let draft={...cfg};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const FAVS=['black','white','bold','eye','offset','auto'];
-const applyCfg=c=>{$('modes').style.display=c.picker?'':'none';$('favicon').href='img/fav/'+(FAVS.includes(c.fav)?c.fav:'black')+'.svg'};
+const ICS=['morph','spin','flip','slide','fade','none'];
+const applyCfg=c=>{const b=$('modeBtn');b.style.display=c.picker?'':'none';b.dataset.ic=reduce.matches?'none':(ICS.includes(c.ic)?c.ic:'morph');b.style.setProperty('--ic-dur',c.icDur+'ms');$('favicon').href='img/fav/'+(FAVS.includes(c.fav)?c.fav:'auto')+'.svg'};
 function switchMode(m,from,c=draft){
   const vt=reduce.matches?'none':c.vt,dur=c.dur;
   const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
@@ -645,14 +670,16 @@ function switchMode(m,from,c=draft){
   }).catch(()=>{});
   t.finished.finally(()=>{delete root.dataset.vt});
 }
-$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)switchMode(b.dataset.m,b,cfg)});
+$('modeBtn').addEventListener('click',e=>switchMode(isDarkNow()?'light':'dark',e.currentTarget,cfg));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(mode==='auto')drawModeBtn()});
 
 const dev=$('dev');
 const drawDev=()=>{
   $('vt-'+draft.vt).checked=true;
   $('vtDur').value=draft.dur;$('vtDurOut').textContent=(draft.dur/1000).toFixed(2)+'s';
   $('showPicker').checked=draft.picker;
-  const f=$('fav-'+draft.fav)||$('fav-black');f.checked=true;
+  ($('ic-'+draft.ic)||$('ic-morph')).checked=true;$('icDur').value=draft.icDur;$('icDurOut').textContent=(draft.icDur/1000).toFixed(2)+'s';
+  const f=$('fav-'+draft.fav)||$('fav-auto');f.checked=true;
 };
 const openDev=()=>{
   draft={...cfg};drawDev();dev.hidden=false;
@@ -664,10 +691,12 @@ dev.addEventListener('change',e=>{
   if(t.name==='vt')draft.vt=t.value;
   if(t.id==='showPicker'){draft.picker=t.checked;applyCfg(draft)}
   if(t.name==='fav'){draft.fav=t.value;applyCfg(draft)}
+  if(t.name==='ic'){draft.ic=t.value;applyCfg(draft)}
   $('devMsg').textContent='Not saved yet';
 });
 $('vtDur').addEventListener('input',e=>{draft.dur=+e.target.value;$('vtDurOut').textContent=(draft.dur/1000).toFixed(2)+'s';$('devMsg').textContent='Not saved yet'});
-$('devTry').addEventListener('click',e=>{switchMode(isDarkNow()?'light':'dark',e.currentTarget,draft)});
+$('icDur').addEventListener('input',e=>{draft.icDur=+e.target.value;$('icDurOut').textContent=(draft.icDur/1000).toFixed(2)+'s';applyCfg(draft);$('devMsg').textContent='Not saved yet'});
+$('devTry').addEventListener('click',()=>{switchMode(isDarkNow()?'light':'dark',$('modeBtn'),draft)});
 $('devSave').addEventListener('click',()=>{cfg={...draft};try{localStorage.setItem('lao-dev',JSON.stringify(cfg))}catch(e){}$('devMsg').textContent='Saved'});
 $('devMin').addEventListener('click',()=>{dev.classList.toggle('min');$('devMin').textContent=dev.classList.contains('min')?'+':'–'});
 $('devClose').addEventListener('click',()=>{applyCfg(cfg);dev.hidden=true;try{localStorage.removeItem('lao-dev-on')}catch(e){}});
@@ -677,7 +706,6 @@ $('devClose').addEventListener('click',()=>{applyCfg(cfg);dev.hidden=true;try{lo
   $('devBar').addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(innerWidth-80,ox+e.clientX-sx)),y=Math.max(0,Math.min(innerHeight-60,oy+e.clientY-sy));Object.assign(dev.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})});
   $('devBar').addEventListener('pointerup',()=>{if(!drag)return;drag=false;try{localStorage.setItem('lao-dev-pos',JSON.stringify({x:parseInt(dev.style.left),y:parseInt(dev.style.top)}))}catch(e){}});
 }
-const isDarkNow=()=>root.dataset.mode?root.dataset.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 applyCfg(cfg);
 let devOn=false;try{devOn=localStorage.getItem('lao-dev-on')==='1'}catch(e){}
 if(new URLSearchParams(location.search).has('dev')||location.hash==='#dev'||devOn)openDev();
