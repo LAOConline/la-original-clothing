@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LA original clothing</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="img/fav/black.svg">
+<link rel="apple-touch-icon" href="img/fav/apple-touch-icon.png">
 <meta name="claude:search" content="A minimalist online clothing shop for a small independent label, with a product grid of tees, hoodies, caps and beanies, product pages with colour and size choices, and a shopping bag, with a light, auto and dark colour mode picker. Black and white design with a circular eye logo and a red and blue offset accent. Similar to a streetwear or print-on-demand storefront.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -207,6 +209,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 #dev .opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer}
 #dev .opt:hover{background:var(--tile)}
 #dev .opt input{flex:none;margin-top:4px;accent-color:var(--red);width:18px;height:18px}
+#dev .opt.fav img{flex:none;width:32px;height:32px;border-radius:6px;outline:1px solid var(--line);background:repeating-conic-gradient(var(--tile) 0 25%,transparent 0 50%) 0 0/8px 8px}
+#dev .note{margin:8px 10px 0;color:var(--soft);font-size:13px;line-height:1.4}
 #dev .opt small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
 #dev input[type=range]{width:100%;accent-color:var(--red)}
 #dev .row{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
@@ -373,6 +377,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <summary>Colour mode picker</summary>
       <div>
         <label class="opt"><input type="checkbox" id="showPicker"><span>Show the Light, Auto, Dark picker<small>Turn off to hide it from the header.</small></span></label>
+      </div>
+    </details>
+    <details>
+      <summary>Favicon</summary>
+      <div><label class="opt fav"><input type="radio" name="fav" id="fav-black" value="black"><img src="img/fav/black.svg" alt="" width="32" height="32"><span>Black tile<small>White logo on a black square. Stands out on light and dark tabs.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-white" value="white"><img src="img/fav/white.svg" alt="" width="32" height="32"><span>White tile<small>Black logo on a white square.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-bold" value="bold"><img src="img/fav/bold.svg" alt="" width="32" height="32"><span>Bold A<small>A simpler, chunkier mark that stays clear at tiny sizes.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-eye" value="eye"><img src="img/fav/eye.svg" alt="" width="32" height="32"><span>Eye<small>Just the eye, on a black circle.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-offset" value="offset"><img src="img/fav/offset.svg" alt="" width="32" height="32"><span>Offset<small>The red and blue offset logo from the Offset tee.</small></span></label><label class="opt fav"><input type="radio" name="fav" id="fav-auto" value="auto"><img src="img/fav/auto.svg" alt="" width="32" height="32"><span>Match the browser<small>Logo with no background. Black on light tabs, white on dark tabs.</small></span></label>
+        <p class="note">The tab icon changes as soon as you pick one. Save keeps it in this browser. Tell me which one to make the default for everyone.</p>
       </div>
     </details>
   </div>
@@ -602,12 +612,13 @@ const setMode=m=>{
   try{localStorage.setItem('lao-theme',m)}catch(e){}
 };
 /* settings, transitions and dev menu */
-const DEF={vt:'circle',dur:600,picker:true};
+const DEF={vt:'circle',dur:600,picker:true,fav:'black'};
 let cfg={...DEF};
 try{cfg={...DEF,...JSON.parse(localStorage.getItem('lao-dev')||'{}')}}catch(e){}
 let draft={...cfg};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const applyCfg=c=>{$('modes').style.display=c.picker?'':'none'};
+const FAVS=['black','white','bold','eye','offset','auto'];
+const applyCfg=c=>{$('modes').style.display=c.picker?'':'none';$('favicon').href='img/fav/'+(FAVS.includes(c.fav)?c.fav:'black')+'.svg'};
 function switchMode(m,from,c=draft){
   const vt=reduce.matches?'none':c.vt,dur=c.dur;
   const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
@@ -641,6 +652,7 @@ const drawDev=()=>{
   $('vt-'+draft.vt).checked=true;
   $('vtDur').value=draft.dur;$('vtDurOut').textContent=(draft.dur/1000).toFixed(2)+'s';
   $('showPicker').checked=draft.picker;
+  const f=$('fav-'+draft.fav)||$('fav-black');f.checked=true;
 };
 const openDev=()=>{
   draft={...cfg};drawDev();dev.hidden=false;
@@ -651,6 +663,7 @@ dev.addEventListener('change',e=>{
   const t=e.target;
   if(t.name==='vt')draft.vt=t.value;
   if(t.id==='showPicker'){draft.picker=t.checked;applyCfg(draft)}
+  if(t.name==='fav'){draft.fav=t.value;applyCfg(draft)}
   $('devMsg').textContent='Not saved yet';
 });
 $('vtDur').addEventListener('input',e=>{draft.dur=+e.target.value;$('vtDurOut').textContent=(draft.dur/1000).toFixed(2)+'s';$('devMsg').textContent='Not saved yet'});
